@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7 General Science Quiz - Units 4 & 5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .explanation-box { display: none; }
+        .correct { border: 2px solid #10b981; background-color: #ecfdf5; }
+        .incorrect { border: 2px solid #ef4444; background-color: #fef2f2; }
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.8; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+
+    <div class="max-w-3xl mx-auto py-8 px-4">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-indigo-700">General Science Quiz</h1>
+            <p class="text-slate-500 mt-2">Units 4 & 5: Cell Basis of Life & Diversity of Living Things</p>
+        </header>
+
+        <!-- 1. Entry Screen -->
+        <div id="entry-screen" class="bg-white p-8 rounded-2xl shadow-xl border border-slate-100">
+            <h2 class="text-xl font-semibold mb-6">Student Information / የተማሪ መረጃ</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Full Name / ሙሉ ስም</label>
+                    <input type="text" id="student-name" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Enter your name">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">ID Number / መለያ ቁጥር</label>
+                    <input type="text" id="student-id" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Enter your ID">
+                </div>
+                <button onclick="startQuiz()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg mt-4">
+                    Start Quiz / ፈተናውን ጀምር
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm mb-2 font-semibold text-indigo-600">
+                    <span id="progress-text">Question 1 of 100</span>
+                    <span id="score-text">Score: 0%</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 1%"></div>
+                </div>
+            </div>
+
+            <!-- Question Container -->
+            <div class="bg-white p-6 md:p-10 rounded-2xl shadow-xl border border-slate-100">
+                <div id="question-area">
+                    <h3 id="question-text" class="text-xl font-bold mb-6 text-slate-800 leading-snug"></h3>
+                    <div id="options-grid" class="grid grid-cols-1 gap-3">
+                        <!-- Options injected here -->
+                    </div>
+                    
+                    <!-- Feedback/Explanation -->
+                    <div id="feedback-area" class="explanation-box mt-6 p-4 rounded-lg bg-indigo-50 border border-indigo-100">
+                        <p class="font-bold text-indigo-900 mb-1">Explanation / ማብራሪያ:</p>
+                        <p id="explanation-text" class="text-sm text-indigo-800"></p>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <div class="flex justify-between mt-10 items-center">
+                    <button id="back-btn" onclick="goBack()" class="px-6 py-2 text-slate-500 font-semibold hover:bg-slate-100 rounded-lg transition-colors">
+                        &larr; Back
+                    </button>
+                    <button id="next-btn" onclick="goNext()" class="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-md">
+                        Next Question &rarr;
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Result Screen -->
+        <div id="result-screen" class="hidden text-center bg-white p-10 rounded-2xl shadow-xl border border-slate-100">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-green-100 rounded-full mb-6">
+                <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Quiz Completed!</h2>
+            <p id="summary-text" class="text-slate-600 mb-6"></p>
+            
+            <div class="bg-slate-50 p-6 rounded-xl mb-8 border border-slate-200">
+                <p class="text-sm text-slate-500 uppercase tracking-widest font-semibold mb-1">Final Score</p>
+                <p id="final-score" class="text-5xl font-black text-indigo-600"></p>
+            </div>
+
+            <button onclick="sendEmail()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                Send Results to Teacher
+            </button>
+            <p class="text-xs text-slate-400 mt-4 italic">Sent to: mesayferedegn2@gmail.com</p>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // UNIT 4
+            { q: "Which instrument is used to observe objects that cannot be seen clearly with the naked eye?", a: ["Telescope", "Microscope", "Magnifying glass", "Binoculars"], c: 1, e: "Microscopes magnify tiny objects like cells. / ማይክሮስኮፕ እንደ ሴል ያሉ ጥቃቅን ነገሮችን አጉልቶ ለማየት ያገለግላል።" },
+            { q: "In 1665, who was the first scientist to observe 'cells' in a piece of cork?", a: ["Antonie van Leeuwenhoek", "Robert Hooke", "Matthias Schleiden", "Theodor Schwann"], c: 1, e: "Robert Hooke coined the term 'cell'. / ሮበርት ሁክ 'ሴል' የሚለውን ቃል ለመጀመሪያ ጊዜ የተጠቀመ ሳይንቲስት ነው።" },
+            { q: "A microscope that uses a single convex lens is called a:", a: ["Compound microscope", "Electron microscope", "Simple microscope", "Binocular microscope"], c: 2, e: "Simple microscopes use one lens. / ሲምፕል ማይክሮስኮፕ አንድ ሌንስ ብቻ ይጠቀማል።" },
+            { q: "Which type of microscope uses a beam of electrons to form an image?", a: ["Light microscope", "Simple microscope", "Electron microscope", "Optical microscope"], c: 2, e: "Electron microscopes provide high resolution using electrons. / ኤሌክትሮን ማይክሮስኮፕ የኤሌክትሮን ጨረርን በመጠቀም ጥቃቅን ነገሮችን ያሳያል።" },
+            { q: "The ability of a microscope to show the detailed or scattered parts of an object is known as:", a: ["Magnification", "Reflection", "Resolution", "Refraction"], c: 2, e: "Resolution is the clarity of an image. / ሪዞሉሽን ማለት የአንድን ነገር ዝርዝር በግልጽ የማሳየት ችሎታ ነው።" },
+            { q: "If an eyepiece has 10x magnification and the objective lens has 40x, what is the total magnification?", a: ["50x", "400x", "30x", "4x"], c: 1, e: "Multiply 10 by 40 to get 400. / 10ን በ 40 በማባዛት 400 ይመጣል።" },
+            { q: "Which part of the microscope holds the objective lenses?", a: ["Stage", "Revolving nosepiece", "Diaphragm", "Body tube"], c: 1, e: "The nosepiece rotates to switch lenses. / ሪቮልቪንግ ኖዝፒስ ኦብጀክቲቭ ሌንሶችን ይይዛል።" },
+            { q: "The part of the microscope where you place the specimen slide is the:", a: ["Eyepiece", "Base", "Stage", "Arm"], c: 2, e: "The stage supports the slide. / ስቴጅ ስላይድ የሚቀመጥበት ቦታ ነው።" },
+            { q: "Which knob is used for initial focusing under low power?", a: ["Fine adjustment knob", "Coarse adjustment knob", "Diaphragm knob", "Mirror"], c: 1, e: "Coarse adjustment moves the stage significantly. / ኮርስ አጀስትመንት ለመጀመሪያው ምስል ማስተካከያ ያገለግላል።" },
+            { q: "The 'Cell Theory' was primarily developed by which group of scientists?", a: ["Hooke and Leeuwenhoek", "Schleiden, Schwann, and Virchow", "Darwin and Mendel", "Watson and Crick"], c: 1, e: "These three scientists proposed the cell theory. / እነዚህ ሦስት ሳይንቲስቶች የሴል ቲዎሪን አዳብረዋል።" },
+            { q: "According to Cell Theory, all living things are made up of:", a: ["Atoms", "Molecules", "Cells", "Tissues"], c: 2, e: "Cells are the basic unit of life. / ሴሎች የሕይወት መሠረታዊ ክፍሎች ናቸው።" },
+            { q: "Which of the following is a unicellular organism?", a: ["Human", "Tree", "Amoeba", "Frog"], c: 2, e: "Amoeba consists of only one cell. / አሜባ ከአንድ ሴል ብቻ የተሠራ ሕይወት ያለው ነገር ነው።" },
+            { q: "Cells that lack a membrane-bound nucleus are called:", a: ["Eukaryotic", "Prokaryotic", "Multicellular", "Specialized"], c: 1, e: "Prokaryotes (like bacteria) have no nucleus. / ፕሮካርዮቲክ ሴሎች ኒውክሊየስ የላቸውም።" },
+            { q: "Which organelle is known as the 'powerhouse' of the cell?", a: ["Nucleus", "Ribosome", "Mitochondrion", "Golgi apparatus"], c: 2, e: "Mitochondria produce energy (ATP). / ማይቶኮንድርያ ለሴል ኃይል የሚያመነጭ ክፍል ነው።" },
+            { q: "The jelly-like substance that fills the cell and contains organelles is the:", a: ["Cytoplasm", "Plasma membrane", "Cell wall", "Vacuole"], c: 0, e: "Cytoplasm supports organelles. / ሳይቶፕላዝም በሴል ውስጥ የሚገኝ ፈሳሽ መሳይ ነገር ነው።" },
+            { q: "Which structure is found in plant cells but NOT in animal cells?", a: ["Mitochondria", "Nucleus", "Cell wall", "Cell membrane"], c: 2, e: "Animal cells do not have a rigid cell wall. / የእንስሳት ሴሎች የሴል ግድግዳ (Cell wall) የላቸውም።" },
+            { q: "The organelle responsible for photosynthesis in plants is the:", a: ["Vacuole", "Chloroplast", "Ribosome", "Lysosome"], c: 1, e: "Chloroplasts trap sunlight to make food. / ክሎሮፕላስት ፀሐይ ብርሃን በመጠቀም ምግብ ያዘጋጃል።" },
+            { q: "Which part of the cell controls all activities and contains genetic material?", a: ["Cytoplasm", "Cell membrane", "Nucleus", "Endoplasmic reticulum"], c: 2, e: "The nucleus is the control center. / ኒውክሊየስ የሴል መቆጣጠሪያ ማዕከል ነው።" },
+            { q: "What is the function of the cell membrane?", a: ["To make food", "To protect and control what enters/leaves the cell", "To store waste", "To provide rigid support"], c: 1, e: "It acts as a gatekeeper. / የሴል ሜምብሬን ወደ ሴል የሚገቡና የሚወጡ ነገሮችን ይቆጣጠራል።" },
+            { q: "Which organelle is responsible for protein synthesis?", a: ["Ribosome", "Mitochondrion", "Vacuole", "Lysosome"], c: 0, e: "Ribosomes build proteins. / ራይቦሶም ፕሮቲን የሚያመርት የሴል ክፍል ነው።" },
+            { q: "Large, permanent vacuoles are typically found in:", a: ["Animal cells", "Bacterial cells", "Plant cells", "Human skin cells"], c: 2, e: "Plant cells need large vacuoles for storage and turgor. / የዕፅዋት ሴሎች ትልቅ ቫኪውል አላቸው።" },
+            { q: "The levels of biological organization from simplest to most complex are:", a: ["Organ -> Tissue -> Cell", "Cell -> Tissue -> Organ -> Organ system", "Organism -> Cell -> Tissue", "Tissue -> Organ -> Cell"], c: 1, e: "Life builds from cells to organisms. / ሕይወት ከሴል ተነስቶ እስከ ሙሉ አካል ይገነባል።" },
+            { q: "A group of similar cells working together to perform a specific function is a:", a: ["Organ", "Tissue", "System", "Colony"], c: 1, e: "Tissues are collections of similar cells. / ቲሹ ማለት ተመሳሳይ ሴሎች ስብስብ ነው።" },
+            { q: "The heart and lungs are examples of:", a: ["Tissues", "Cells", "Organs", "Organisms"], c: 2, e: "Organs are made of multiple tissues. / ልብና ሳንባ የአካል ክፍሎች (Organs) ናቸው።" },
+            { q: "Which of the following is NOT a part of the cell theory?", a: ["All cells come from pre-existing", "Cells are the basic unit", "All cells have a cell wall", "All living things are made of cells"], c: 2, e: "Animal cells lack cell walls. / የእንስሳት ሴሎች የሴል ግድግዳ ስለሌላቸው ይህ በቲዎሪው ውስጥ የለም።" },
+            { q: "Bacteria are examples of which type of cell?", a: ["Eukaryotic", "Prokaryotic", "Animal", "Plant"], c: 1, e: "Bacteria are simple prokaryotes. / ባክቴሪያዎች ፕሮካርዮቲክ ሴሎች ናቸው።" },
+            { q: "The process of preparing a specimen for observation under a microscope is:", a: ["Focusing", "Mounting", "Magnifying", "Resolving"], c: 1, e: "Mounting involves placing the specimen on a slide. / ማንቲንግ ማለት ናሙናን በስላይድ ላይ ማዘጋጀት ነው።" },
+            { q: "Which organelle modifies, sorts, and packages proteins?", a: ["Nucleus", "Mitochondrion", "Golgi apparatus", "Ribosome"], c: 2, e: "Golgi apparatus acts like a post office. / ጎልጂ አፓራትስ ፕሮቲኖችን አዘጋጅቶ ይልካል።" },
+            { q: "Which part of the microscope controls the amount of light reaching the specimen?", a: ["Eyepiece", "Diaphragm", "Stage", "Arm"], c: 1, e: "The diaphragm adjusts light intensity. / ዳያፍራም ወደ ናሙናው የሚገባውን የብርሃን መጠን ይቆጣጠራል።" },
+            { q: "Which scientist was the first to observe living microorganisms like 'animalcules'?", a: ["Robert Hooke", "Antonie van Leeuwenhoek", "Rudolf Virchow", "Louis Pasteur"], c: 1, e: "Leeuwenhoek used powerful lenses to see bacteria. / ሌቨንሁክ ለመጀመሪያ ጊዜ ህይወት ያላቸውን ረቂቅ ነፍሳት ተመልክቷል።" },
+            { q: "What is the main function of the cell wall in plants?", a: ["To produce energy", "To provide support and protection", "To digest food", "To control cell division"], c: 1, e: "The cell wall gives rigidity. / የሴል ግድግዳ ለዕፅዋት ጥንካሬና ጥበቃ ይሰጣል።" },
+            { q: "The genetic material DNA is found inside the:", a: ["Mitochondria", "Ribosome", "Nucleus", "Lysosome"], c: 2, e: "The nucleus houses the DNA. / ዲ ኤን ኤ (DNA) በኒውክሊየስ ውስጥ ይገኛል።" },
+            { q: "Endoplasmic reticulum (ER) that has ribosomes attached is called:", a: ["Smooth ER", "Hard ER", "Rough ER", "Soft ER"], c: 2, e: "Rough ER appears bumpy due to ribosomes. / ራፍ ኢ አር (Rough ER) ራይቦሶሞች ስላሉት ሸካራ ይመስላል።" },
+            { q: "Which organelle contains enzymes to break down waste materials?", a: ["Vacuole", "Lysosome", "Chloroplast", "Ribosome"], c: 1, e: "Lysosomes are like waste disposal units. / ላይሶሶም የሴል ቆሻሻዎችን ያስወግዳል።" },
+            { q: "Plants are considered multicellular because:", a: ["They can move", "They are made of many cells", "They have a nucleus", "They produce seeds"], c: 1, e: "Multicellular means many-celled. / መልቲሴሉላር ማለት ከብዙ ሴሎች የተሠራ ማለት ነው።" },
+            { q: "Which of these is the smallest unit of life?", a: ["Tissue", "Organ", "Cell", "Atom"], c: 2, e: "The cell is the basic building block. / ሴል ትንሿ የሕይወት መሠረት ናት።" },
+            { q: "In a microscope, the lens closest to the specimen is the:", a: ["Eyepiece", "Objective lens", "Mirror", "Condenser"], c: 1, e: "The objective lens is near the object. / ኦብጀክቲቭ ሌንስ ለናሙናው ቅርብ የሆነው ሌንስ ነው።" },
+            { q: "The eyepiece is also known as the:", a: ["Objective", "Ocular", "Stage", "Base"], c: 1, e: "Ocular lens is what you look through. / ኦኩላር ሌንስ አይናችንን የምናስጠጋበት ሌንስ ነው።" },
+            { q: "Cells were named 'cells' because they looked like:", a: ["Small boxes or rooms", "Round balls", "Long threads", "Tiny animals"], c: 0, e: "Hooke thought they looked like monk rooms. / ሮበርት ሁክ የገዳም ትንንሽ ክፍሎችን ስለመሰሉት ሴል አላቸው።" },
+            { q: "Animal cells differ from plant cells because animal cells lack:", a: ["Mitochondria", "A nucleus", "A cell wall", "A cell membrane"], c: 2, e: "Cell walls are unique to plants/fungi/bacteria. / የእንስሳት ሴሎች የሴል ግድግዳ የላቸውም።" },
+            { q: "The movement of the microscope slide on the stage is done using:", a: ["Coarse adjustment", "Stage clips", "Fine adjustment", "Mirror"], c: 1, e: "Clips hold the slide but manual adjustment or knobs move it. / ስቴጅ ክሊፕስ ስላይዱን ይይዛሉ።" },
+            { q: "Photosynthesis occurs in the:", a: ["Mitochondria", "Nucleus", "Chloroplast", "Cytoplasm"], c: 2, e: "Chloroplasts contain chlorophyll for photosynthesis. / ፎቶሲንተሲስ የሚከናወነው በክሎሮፕላስት ውስጥ ነው።" },
+            { q: "ATP is the energy currency produced in the:", a: ["Ribosome", "Mitochondrion", "Vacuole", "Golgi body"], c: 1, e: "Mitochondria produce ATP through respiration. / ኤ ቲ ፒ (ATP) የሚመረተው በማይቶኮንድርያ ነው።" },
+            { q: "Which structure maintains the shape of an animal cell?", a: ["Cell wall", "Plasma membrane", "Chloroplast", "Large vacuole"], c: 1, e: "The plasma membrane holds the cell together. / የፕላዝማ ሜምብሬን የእንስሳት ሴል ቅርጽ እንዲኖረው ያደርጋል።" },
+            { q: "Which of the following is an organ system?", a: ["Heart", "Blood", "Circulatory system", "Nerve cell"], c: 2, e: "Systems consist of several organs. / ሰርኩሌተሪ ሲስተም ልብንና ደም ስሮችን ያካተተ ስብስብ ነው።" },
+
+            // UNIT 5
+            { q: "What are the seven characteristics of all living things?", a: ["Movement, Growth, Thinking...", "Movement, Respiration, Sensitivity, Growth, Reproduction, Excretion, Nutrition", "Flying, Growing, Hiding...", "Eating, Drinking, Moving..."], c: 1, e: "MRS GREN is the mnemonic for these traits. / ሰባቱ የሕይወት ባህሪያት እነዚህ ናቸው።" },
+            { q: "The process of releasing energy from food is called:", a: ["Nutrition", "Excretion", "Respiration", "Sensitivity"], c: 2, e: "Respiration releases energy. / ሬስፒሬሽን ከምግብ ውስጥ ኃይል የማውጣት ሂደት ነው።" },
+            { q: "An action by an organism causing a change of position or place is:", a: ["Growth", "Movement", "Sensitivity", "Reproduction"], c: 1, e: "Movement is basic to animals. / ሙቭመንት ማለት የአንድ ነገር ቦታ መቀየር ነው።" },
+            { q: "The ability to detect and respond to changes in the environment is:", a: ["Respiration", "Excretion", "Sensitivity", "Growth"], c: 2, e: "Sensitivity allows reaction to stimuli. / ሴንሲቲቪቲ ማለት ለአካባቢ ለውጥ ምላሽ የመስጠት ችሎታ ነው።" },
+            { q: "A permanent increase in size and dry mass is called:", a: ["Reproduction", "Nutrition", "Growth", "Respiration"], c: 2, e: "Growth is irreversible size increase. / ግሮውዝ (እድገት) ማለት በቋሚነት የአካል መጠን መጨመር ነው።" },
+            { q: "The process of making the next generation is:", a: ["Excretion", "Reproduction", "Sensitivity", "Movement"], c: 1, e: "Reproduction ensures species survival. / ሪፕሮዳክሽን ማለት ቀጣዩን ትውልድ የመተካት ሂደት ነው።" },
+            { q: "The removal of toxic materials and waste products of metabolism is:", a: ["Respiration", "Nutrition", "Excretion", "Growth"], c: 2, e: "Excretion clears metabolic waste. / ኤክስክሬሽን ማለት አላስፈላጊ ቆሻሻን ከሰውነት ማስወገድ ነው።" },
+            { q: "Taking in materials for energy, growth, and development is:", a: ["Respiration", "Sensitivity", "Nutrition", "Excretion"], c: 2, e: "Nutrition is the intake of food. / ኒውትሪሽን ማለት ለሰውነት የሚያስፈልጉ ምግቦችን የማግኘት ሂደት ነው።" },
+            { q: "The science of identifying, naming, and classifying organisms is:", a: ["Biology", "Taxonomy", "Ecology", "Geology"], c: 1, e: "Taxonomy deals with classification. / ታክሶኖሚ ሕይወት ያላቸውን ነገሮች የመመደብ ሳይንስ ነው።" },
+            { q: "Who created the binomial system of naming organisms?", a: ["Robert Hooke", "Carl Linnaeus", "Charles Darwin", "Robert Whittaker"], c: 1, e: "Linnaeus is the father of taxonomy. / ካርል ሊኒየስ የታክሶኖሚ አባት ይባላል።" },
+            { q: "In the scientific name Homo sapiens, 'Homo' refers to the:", a: ["Species", "Genus", "Family", "Kingdom"], c: 1, e: "The first word is the genus. / የመጀመሪያው ቃል ጂነስን (Genus) ይወክላል።" },
+            { q: "The two parts of a scientific name are:", a: ["Kingdom and Phylum", "Family and Order", "Genus and Species", "Class and Genus"], c: 2, e: "Binomial means two names (Genus + Species). / ሳይንሳዊ ስም ከጂነስና ስፒሺየስ የተውጣጣ ነው።" },
+            { q: "Correct classification order (Largest to Smallest):", a: ["K, P, C, O, F, G, S", "S, G, F, O, C, P, K", "K, F, O, C, P, G, S", "P, K, C, O, F, G, S"], c: 0, e: "Kingdom is widest; Species is narrowest. / ኪንግደም ትልቁ ምድብ ሲሆን ስፒሺየስ ትንሹ ነው።" },
+            { q: "Organisms that can breed and produce fertile offspring belong to the same:", a: ["Genus", "Class", "Species", "Kingdom"], c: 2, e: "Species is the basic unit of breeding. / ስፒሺየስ ማለት እርስ በርስ መራባት የሚችሉ ነገሮች ስብስብ ነው።" },
+            { q: "How many kingdoms are in the most common classification system?", a: ["Three", "Four", "Five", "Six"], c: 2, e: "Whittaker proposed five kingdoms. / አምስት ኪንግደሞች አሉ።" },
+            { q: "Who proposed the five-kingdom system in 1969?", a: ["Carl Linnaeus", "Robert Whittaker", "Robert Hooke", "Gregor Mendel"], c: 1, e: "Robert Whittaker introduced this modern system. / ሮበርት ዊታከር የአምስቱ ኪንግደም ምደባን ፈጥሯል።" },
+            { q: "Kingdom Monera consists of:", a: ["Multicellular plants", "Unicellular prokaryotes (bacteria)", "Eukaryotic fungi", "Complex animals"], c: 1, e: "Monerans are simple, single-celled bacteria. / ሞኔራ ባክቴሪያዎችን የያዘ ምድብ ነው።" },
+            { q: "Bacteria lack a membrane-bound:", a: ["Cell wall", "Cytoplasm", "Nucleus", "Plasma membrane"], c: 2, e: "Prokaryotes do not have a defined nucleus. / ባክቴሪያዎች የተለየ ኒውክሊየስ የላቸውም።" },
+            { q: "Kingdom Protista includes:", a: ["Only bacteria", "Eukaryotic unicellular (amoeba)", "Only multicellular plants", "Only invertebrates"], c: 1, e: "Protists are simple eukaryotes. / ፕሮቲስታ አሜባን የመሰሉ ነጠላ ሴል ያላቸውን ያካትታል።" },
+            { q: "Mushrooms and yeast belong to Kingdom:", a: ["Plantae", "Monera", "Fungi", "Animalia"], c: 2, e: "Fungi include mushrooms, yeast, and mold. / ፈንጃይ እንጉዳይና እርሾን የያዘ ምድብ ነው።" },
+            { q: "The cell walls of fungi are made of:", a: ["Cellulose", "Chitin", "Protein", "Starch"], c: 1, e: "Chitin provides structure to fungi. / የፈንጃይ ሴል ግድግዳ ከካይቲን (Chitin) የተሠራ ነው።" },
+            { q: "Plants are multicellular and their cell walls are made of:", a: ["Chitin", "Cellulose", "Peptidoglycan", "Silica"], c: 1, e: "Cellulose is the primary plant fiber. / የዕፅዋት ሴል ግድግዳ ከሴሉሎስ የተሠራ ነው።" },
+            { q: "Non-vascular plants that lack true roots, stems, and leaves are:", a: ["Angiosperms", "Gymnosperms", "Bryophytes", "Pteridophytes"], c: 2, e: "Mosses are bryophytes. / ብራዮፋይትስ እውነተኛ ስርና ቅጠል የሌላቸው እፅዋት ናቸው።" },
+            { q: "Ferns are examples of vascular plants that reproduce by spores, called:", a: ["Bryophytes", "Pteridophytes", "Gymnosperms", "Angiosperms"], c: 1, e: "Pteridophytes have vascular tissue but no seeds. / ፕቴሪዶፋይትስ ስርና ቅጠል ያላቸው ግን ዘር የሌላቸው ናቸው።" },
+            { q: "Plants that bear seeds in cones (like junipers) are:", a: ["Angiosperms", "Gymnosperms", "Bryophytes", "Algae"], c: 1, e: "Gymnosperms have 'naked' seeds in cones. / ጂምኖስፐርምስ ዘራቸው በሾጣጣ (Cones) ውስጥ የሚገኝ ነው።" },
+            { q: "Flowering plants that produce seeds inside fruits are:", a: ["Gymnosperms", "Angiosperms", "Mosses", "Ferns"], c: 1, e: "Angiosperms are the most diverse plants. / አንጂዮስፐርምስ አበባና ፍሬ የሚያወጡ እፅዋት ናቸው።" },
+            { q: "Animals that lack a backbone are called:", a: ["Vertebrates", "Invertebrates", "Mammals", "Reptiles"], c: 1, e: "Invertebrates make up 95%+ of animals. / ኢንቨርቴብሬትስ የጀርባ አጥንት የሌላቸው እንስሳት ናቸው።" },
+            { q: "Insects have a body divided into three parts:", a: ["Head, trunk, tail", "Head, thorax, abdomen", "Cephalothorax, abdomen", "Head and body"], c: 1, e: "Standard insect anatomy. / የነፍሳት አካል በሦስት ይከፈላል (ራስ፣ ደረትና ሆድ)።" },
+            { q: "How many pairs of jointed legs do insects typically have?", a: ["Two", "Three", "Four", "Five"], c: 1, e: "Total of 6 legs. / ነፍሳት ስድስት እግሮች (ሦስት ጥንድ) አሏቸው።" },
+            { q: "Which of the following is a vertebrate?", a: ["Butterfly", "Earthworm", "Frog", "Snail"], c: 2, e: "Frogs have an internal skeleton. / እንቁራሪት የጀርባ አጥንት ካላቸው እንስሳት አንዱ ነው።" },
+            { q: "Amphibians are unique because they:", a: ["Have feathers", "Live both on land and in water", "Have dry scaly skin", "Produce milk"], c: 1, e: "They start in water and move to land. / አምፊቢያን በውኃም በየብስም መኖር ይችላሉ።" },
+            { q: "Which kingdom is primarily composed of decomposers?", a: ["Animalia", "Plantae", "Fungi", "Monera"], c: 2, e: "Fungi break down dead matter. / ፈንጃይ የሞቱ ነገሮችን በማብሰል ይታወቃሉ።" },
+            { q: "Blue-green algae (Cyanobacteria) belong to Kingdom:", a: ["Protista", "Plantae", "Monera", "Fungi"], c: 2, e: "Cyanobacteria are prokaryotes. / ሳይያኖባክቴሪያ የሞኔራ ምድብ አባል ነው።" },
+            { q: "Organisms in Kingdom Animalia are:", a: ["Autotrophic", "Heterotrophic", "Prokaryotic", "Unicellular"], c: 1, e: "Animals must eat others for food. / እንስሳት ምግባቸውን ከሌላ ነገር ስለሚያገኙ ሄትሮትሮፊክ ናቸው።" },
+            { q: "The hierarchy level below Phylum is:", a: ["Order", "Class", "Family", "Genus"], c: 1, e: "Class follows Phylum. / ከፋይለም ቀጥሎ ክላስ (Class) ይገኛል።" },
+            { q: "Which characteristic is shown when a plant grows toward light?", a: ["Respiration", "Sensitivity", "Excretion", "Reproduction"], c: 1, e: "This is a response to light stimulus. / ወደ ብርሃን ማድላት ለአካባቢ ለውጥ ምላሽ መስጠት (Sensitivity) ነው።" },
+            { q: "A mule is infertile because its parents are from different:", a: ["Kingdoms", "Families", "Species", "Phyla"], c: 2, e: "Inter-species breeding leads to infertility. / በቆሎ የማይራባው ወላጆቹ ከተለያየ ስፒሺየስ ስለመጡ ነው።" },
+            { q: "Methane-producing bacteria would be classified in Kingdom:", a: ["Monera", "Protista", "Fungi", "Animalia"], c: 0, e: "All bacteria are Monerans. / ሚቴን የሚያመርቱ ባክቴሪያዎች የሞኔራ ምድብ ናቸው።" },
+            { q: "Which of the following is a common habitat for Mosses?", a: ["Dry desert", "Moist/shady places", "Deep ocean", "Volcanic vents"], c: 1, e: "Mosses need moisture to reproduce. / ሞሰስ እርጥበት ባለበት ቦታ ይበቅላሉ።" },
+            { q: "Angiosperms are further divided into:", a: ["Mosses and Ferns", "Monocots and Dicots", "Algae and Fungi", "Fish and Birds"], c: 1, e: "Based on seed leaf number. / አንጂዮስፐርምስ በሞኖኮትና ዳይኮት ይከፈላሉ።" },
+            { q: "The scientific name of humans is Homo sapiens. What does 'sapiens' represent?", a: ["Genus", "Species", "Kingdom", "Family"], c: 1, e: "Sapiens is the specific epithet. / ሳፒየንስ (Sapiens) የሰው ልጅ ስፒሺየስ ስም ነው።" },
+            { q: "Which group of animals has feathers and lays eggs?", a: ["Mammals", "Reptiles", "Birds", "Amphibians"], c: 2, e: "Feathers are unique to birds. / ላባ ያላቸውና እንቁላል የሚጥሉ ወፎች ናቸው።" },
+            { q: "Which of these is NOT a characteristic of all living things?", a: ["Locomotion (moving from place)", "Respiration", "Growth", "Reproduction"], c: 0, e: "Plants do not move from place to place. / እፅዋት ከአንድ ቦታ ወደ ሌላ ስለማይንቀሳቀሱ ሎኮሞሽን የሁሉም ባህሪ አይደለም።" },
+            { q: "Organisms that can make their own food are called:", a: ["Heterotrophs", "Autotrophs", "Saprotrophs", "Parasites"], c: 1, e: "Autotrophs (like plants) produce food. / ኦቶትሮፊክ ማለት የራሳቸውን ምግብ የሚያዘጋጁ ማለት ነው።" },
+            { q: "Amoeba moves using:", a: ["Cilia", "Flagella", "Pseudopodia", "Wings"], c: 2, e: "Pseudopodia means 'false feet'. / አሜባ በሱዶፖዲያ (Pseudopodia) አማካኝነት ይንቀሳቀሳል።" },
+            { q: "Paramecium belongs to Kingdom:", a: ["Monera", "Protista", "Fungi", "Plantae"], c: 1, e: "It is a complex unicellular eukaryote. / ፓራሜሲየም የፕሮቲስታ አባል ነው።" },
+            { q: "Which of the following is an invertebrate?", a: ["Snake", "Fish", "Spider", "Bird"], c: 2, e: "Spiders are arthropods (invertebrates). / ሸረሪት የጀርባ አጥንት የሌለው እንስሳ ነው።" },
+            { q: "Mammals are characterized by:", a: ["Having scales", "Producing milk", "Having feathers", "Being cold-blooded"], c: 1, e: "Mammary glands produce milk. / ማማልስ (አጥቢዎች) ለልጆቻቸው ወተት የሚሰጡ ናቸው።" },
+            { q: "The 'brain' of the cell is the nucleus; what is the 'powerhouse'?", a: ["Ribosome", "Chloroplast", "Mitochondrion", "Lysosome"], c: 2, e: "Mitochondria produce energy. / ማይቶኮንድርያ የሴል ኃይል ማመንጫ ነው።" },
+            { q: "Which is the smallest natural group of organisms?", a: ["Genus", "Species", "Family", "Order"], c: 1, e: "Species is the most specific level. / ስፒሺየስ ትንሹ የተፈጥሮ ምድብ ነው።" },
+            { q: "Binomial nomenclature means:", a: ["One-name system", "Two-name system", "Three-name system", "Local naming"], c: 1, e: "Bi means two, nomial means name. / ባይኖሚያል ማለት ባለ ሁለት ስም ምደባ ማለት ነው።" },
+            { q: "Which kingdom contains organisms that are eukaryotic and have cell walls of cellulose?", a: ["Fungi", "Monera", "Plantae", "Animalia"], c: 2, e: "This defines the plant kingdom. / ሴሉሎስ ያለው የሴል ግድግዳ የዕፅዋት መለያ ነው።" },
+            { q: "Fish, Amphibians, Reptiles, Birds, and Mammals are all:", a: ["Invertebrates", "Vertebrates", "Protists", "Monerans"], c: 1, e: "They all have backbones. / እነዚህ ሁሉ የጀርባ አጥንት ያላቸው እንስሳት ናቸው።" },
+            { q: "Which of the following is a characteristic of Kingdom Fungi?", a: ["Always unicellular", "No nucleus", "Decomposers", "Photosynthesis"], c: 2, e: "Fungi decompose organic matter. / ፈንጃይ በስባሽ ነገሮችን በመመገብ አካባቢን ያጸዳሉ።" },
+            { q: "The purpose of classification is to:", a: ["Name differently", "Sort and study relationships", "Prove non-living", "Group by home"], c: 1, e: "Classification simplifies biological study. / ምደባ የሕይወት ስርጭትንና ዝምድናን ለማጥናት ይረዳል።" }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let studentInfo = { name: "", id: "" };
+
+        function startQuiz() {
+            const name = document.getElementById('student-name').value;
+            const id = document.getElementById('student-id').value;
+
+            if (!name || !id) {
+                alert("Please enter both Name and ID! / እባክዎ ስምዎንና መለያ ቁጥርዎን ያስገቡ!");
+                return;
+            }
+
+            studentInfo = { name, id };
+            document.getElementById('entry-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = quizData[currentIdx];
+            document.getElementById('question-text').innerText = `${currentIdx + 1}. ${q.q}`;
+            
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+            
+            q.a.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full p-4 text-left border-2 border-slate-200 rounded-xl hover:bg-slate-50 transition-all font-medium flex justify-between items-center";
+                btn.innerHTML = `<span>${String.fromCharCode(65 + index)}. ${opt}</span>`;
+                btn.onclick = () => selectOption(index);
+                
+                // If already answered
+                if (userAnswers[currentIdx] !== null) {
+                    btn.disabled = true;
+                    if (index === q.c) {
+                        btn.classList.add('correct');
+                        btn.innerHTML += `<svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>`;
+                    } else if (index === userAnswers[currentIdx]) {
+                        btn.classList.add('incorrect');
+                        btn.innerHTML += `<svg class="w-6 h-6 text-red-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>`;
+                    }
+                }
+                optionsGrid.appendChild(btn);
+            });
+
+            // Handle UI updates
+            document.getElementById('progress-text').innerText = `Question ${currentIdx + 1} of ${quizData.length}`;
+            const pct = ((currentIdx + 1) / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('back-btn').style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
+            
+            if (userAnswers[currentIdx] !== null) {
+                showExplanation();
+                document.getElementById('next-btn').innerText = (currentIdx === quizData.length - 1) ? "Submit Quiz" : "Next Question →";
+            } else {
+                hideExplanation();
+                document.getElementById('next-btn').innerText = "Select an Answer";
+                document.getElementById('next-btn').disabled = true;
+            }
+        }
+
+        function selectOption(idx) {
+            userAnswers[currentIdx] = idx;
+            if (idx === quizData[currentIdx].c) score++;
+            
+            const correctPct = Math.round((score / quizData.length) * 100);
+            document.getElementById('score-text').innerText = `Current Score: ${correctPct}%`;
+            
+            renderQuestion();
+        }
+
+        function showExplanation() {
+            const area = document.getElementById('feedback-area');
+            area.style.display = 'block';
+            document.getElementById('explanation-text').innerText = quizData[currentIdx].e;
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function hideExplanation() {
+            document.getElementById('feedback-area').style.display = 'none';
+        }
+
+        function goNext() {
+            if (currentIdx < quizData.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function goBack() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                renderQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const finalPct = Math.round((score / quizData.length) * 100);
+            document.getElementById('final-score').innerText = `${finalPct}%`;
+            document.getElementById('summary-text').innerHTML = `<strong>${studentInfo.name}</strong> (ID: ${studentInfo.id})<br>You answered ${score} out of ${quizData.length} correctly.`;
+        }
+
+        function sendEmail() {
+            const finalPct = Math.round((score / quizData.length) * 100);
+            const subject = encodeURIComponent(`Quiz Result: ${studentInfo.name} - ${studentInfo.id}`);
+            const body = encodeURIComponent(
+                `Student Name: ${studentInfo.name}\n` +
+                `Student ID: ${studentInfo.id}\n` +
+                `Score: ${score}/${quizData.length} (${finalPct}%)\n` +
+                `Date: ${new Date().toLocaleString()}`
+            );
+            
+            window.location.href = `mailto:mesayferedegn2@gmail.com?subject=${subject}&body=${body}`;
+        }
+    </script>
+</body>
+</html>
